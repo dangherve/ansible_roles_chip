@@ -1,0 +1,67 @@
+---
+
+- name: delete host key
+  shell: ssh-keygen -f "/home/dangherve/.ssh/known_hosts" -R "192.168.64.219"
+  delegate_to: localhost
+
+- name: execute script to setup mandatory package for ansible
+  script: chip.sh
+  args:
+    creates: /root/initial_config
+
+
+- name: call apt-proxy  to reduce dowload from internet use local cache
+  import_role:
+    name: apt-proxy
+  when: apt_proxy is defined
+
+
+
+- name: configure wifi
+  shell: "nmcli device wifi connect {{ wifi.ap }} password {{ wifi.pass }}"
+#  nmcli:
+#    type: wifi
+#    conn_name: "{{ wifi.ap }}"
+#    state: present
+#    ssid: "{{ wifi.ap }}"
+#    ifname: "wlan0"
+#    wifi_sec:
+#      psk: "{{ wifi.pass }}"
+  when: wifi is defined
+
+
+- name: Wifi config bug
+  blockinfile:
+    path:  /etc/NetworkManager/NetworkManager.conf
+    backup: no
+    #need ansible >2.16
+    #prepend_newline: true
+    block: |
+        [connection]
+        wifi.mac-address-randomization=1
+
+        [device]
+        wifi.scan-rand-mac-address=no
+
+- name: bluetooth bug
+  lineinfile:
+    dest: /etc/systemd/system/bluetooth.target.wants/bluetooth.service
+    backup: no
+    regexp: '^ExecStart=/usr/lib/bluetooth/bluetoothd'
+    line: 'ExecStart=/usr/lib/bluetooth/bluetoothd --noplugin=sap# modify by Ansible'
+#  when: bluetooth is defined
+
+- include_tasks: update.yml
+  with_items: "{{ version }}"
+  loop_control:
+    loop_var: item
+
+- name: autoremove
+  apt:
+    autoremove: true
+
+- name: Install required packages
+  apt:
+    name: "{{ chip_packages }}"
+    state: present
+    update_cache: yes

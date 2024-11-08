@@ -1,0 +1,14 @@
+version:
+    - version: jessie
+      archive: true
+      legacy: true
+    - version: stretch
+      archive: true
+    - version: buster
+    - version: bullseye
+    - version: bookworm
+
+chip_packages:
+    - vim
+#    - firmware-realtek
+#    - linux-image-armmp
