@@ -28,7 +28,8 @@
 #    wifi_sec:
 #      psk: "{{ wifi.pass }}"
   when: wifi is defined
-
+  vars:
+    ansible_python_interpreter: /usr/bin/python2.7
 
 - name: Wifi config bug
   blockinfile:
@@ -42,6 +43,8 @@
 
         [device]
         wifi.scan-rand-mac-address=no
+  vars:
+    ansible_python_interpreter: /usr/bin/python2.7
 
 - name: bluetooth bug
   lineinfile:
@@ -49,12 +52,17 @@
     backup: no
     regexp: '^ExecStart=/usr/lib/bluetooth/bluetoothd'
     line: 'ExecStart=/usr/lib/bluetooth/bluetoothd --noplugin=sap# modify by Ansible'
+  vars:
+    ansible_python_interpreter: /usr/bin/python2.7
+
 #  when: bluetooth is defined
 
 - include_tasks: update.yml
   with_items: "{{ version }}"
   loop_control:
     loop_var: item
+  vars:
+    ansible_python_interpreter: /usr/bin/python2.7
 
 - name: autoremove
   apt:

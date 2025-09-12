@@ -14,9 +14,11 @@ deb http://chip.jfpossibilities.com/chip/debian/pocketchip jessie main
 {% else %}
 
 deb http://deb.debian.org/debian/ {{ item.version }} main contrib non-free {% if item.version == "bookworm" %}non-free-firmware{% endif %}
+
 deb-src http://deb.debian.org/debian/ {{ item.version }} main contrib non-free {% if item.version == "bookworm" %}non-free-firmware{% endif %}
 
 deb http://deb.debian.org/debian/ {{ item.version }}-updates main contrib non-free {% if item.version == "bookworm" %}non-free-firmware{% endif %}
+
 deb-src http://deb.debian.org/debian/ {{ item.version }}-updates main contrib non-free {% if item.version == "bookworm" %}non-free-firmware{% endif %}
 
 
@@ -25,8 +27,9 @@ deb http://security.debian.org/ {{ item.version }}/updates main contrib non-free
 deb-src http://security.debian.org/ {{ item.version }}/updates main contrib non-free
 {% else %}
 
-deb http://security.debian.org/ {{ item.version }}-security main contrib non-free {% if item.version == "bookworm" %}non-free-firmware{% endif %}
-deb-src http://security.debian.org/ {{ item.version }}-security main contrib non-free {% if item.version == "bookworm" %}non-free-firmware{% endif %}
+deb http://security.debian.org/ {{ item.version }}-security main contrib non-free {% if item.version == "bookworm" %} non-free-firmware{% endif %}
+
+deb-src http://security.debian.org/ {{ item.version }}-security main contrib non-free {% if item.version == "bookworm" %} non-free-firmware{% endif %}
 {% endif %}
 
 
